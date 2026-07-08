@@ -1,0 +1,342 @@
+{
+  "address": "E2actqtQzZvGxepWKvxb6xiyQ6LSmeYSN7U5vbu6KUC2",
+  "metadata": {
+    "name": "access_pass",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Suscripción por tiempo en Solana — clon del BotPass de Ethereum, expresado en PDAs"
+  },
+  "instructions": [
+    {
+      "name": "initialize",
+      "docs": [
+        "Crea la configuración global: quién administra, a dónde van los pagos,",
+        "cuánto cuesta un período y cuánto dura. Solo puede ejecutarse una vez",
+        "(el PDA [b\"config\"] ya existente hace revertir un segundo `init`)."
+      ],
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "treasury",
+          "docs": [
+            "no se lee ni se escribe nada de esta cuenta."
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "price_lamports",
+          "type": "u64"
+        },
+        {
+          "name": "period_secs",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "set_price",
+      "docs": [
+        "Cambia el precio por período. `has_one = authority` en las cuentas",
+        "garantiza que solo la autoridad de la config puede firmarlo (el",
+        "equivalente Anchor del onlyOwner de la versión EVM)."
+      ],
+      "discriminator": [
+        16,
+        19,
+        182,
+        8,
+        149,
+        83,
+        72,
+        181
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "new_price",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "subscribe",
+      "docs": [
+        "Suscribirse o renovar, en una sola instrucción (equivale a subscribe()",
+        "+ renew() de BotPassNFT juntas): paga el precio exacto y extiende el",
+        "vencimiento un período.",
+        "",
+        "- Primera vez: `init_if_needed` crea el PDA del pase (el suscriptor",
+        "paga el rent) y el vencimiento arranca desde ahora.",
+        "- Renovación con pase vigente: extiende desde `expires_at`, no desde",
+        "ahora — renovar antes de tiempo no regala días (mismo comportamiento",
+        "que el `renew` de la versión EVM)."
+      ],
+      "discriminator": [
+        254,
+        28,
+        191,
+        138,
+        156,
+        179,
+        183,
+        53
+      ],
+      "accounts": [
+        {
+          "name": "subscriber",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "treasury",
+          "docs": [
+            "exactamente la tesorería registrada — pasar otra wallet acá revierte.",
+            "Solo recibe lamports."
+          ],
+          "writable": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "pass",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  115,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "subscriber"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Pass",
+      "discriminator": [
+        40,
+        247,
+        140,
+        113,
+        56,
+        14,
+        57,
+        44
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Subscribed",
+      "discriminator": [
+        135,
+        59,
+        105,
+        76,
+        190,
+        236,
+        138,
+        228
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidPeriod",
+      "msg": "period_secs debe ser mayor que cero"
+    },
+    {
+      "code": 6001,
+      "name": "MathOverflow",
+      "msg": "overflow al calcular el vencimiento"
+    }
+  ],
+  "types": [
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "price_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "period_secs",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pass",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "expires_at",
+            "docs": [
+              "Unix timestamp de vencimiento. \"¿Está activo?\" se responde del lado",
+              "del cliente comparando esto contra el reloj — ver README."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Subscribed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "paid",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

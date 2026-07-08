@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@coral-xyz/anchor": "^1.1.2",
+    "@coral-xyz/anchor": "^0.32.1",
     "@solana/wallet-adapter-base": "^0.9.23",
     "@solana/wallet-adapter-react": "^0.15.35",
     "@solana/wallet-adapter-react-ui": "^0.9.35",
@@ -25,5 +25,9 @@
     "@vitejs/plugin-react": "^4.3.1",
     "typescript": "^5.7.3",
     "vite": "^5.4.0"
+  },
+  "overrides": {
+    "@types/react": "^18.3.3",
+    "react": "^18.3.1"
   }
 }

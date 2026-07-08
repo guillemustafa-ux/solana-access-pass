@@ -25,7 +25,7 @@ use anchor_lang::system_program::{transfer, Transfer};
 
 // Placeholder estándar: `anchor keys sync` lo reemplaza por el program id real
 // (el pubkey de target/deploy/access_pass-keypair.json) tras el primer build.
-declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
+declare_id!("E2actqtQzZvGxepWKvxb6xiyQ6LSmeYSN7U5vbu6KUC2");
 
 /// Seed fijo de la cuenta de configuración (una sola por deploy del programa).
 pub const CONFIG_SEED: &[u8] = b"config";
@@ -67,8 +67,10 @@ pub mod access_pass {
         // A diferencia de EVM no hay msg.value que chequear: transferimos el
         // precio exacto, y si el suscriptor no lo tiene, el transfer revierte.
         transfer(
+            // anchor-lang 1.1.2: `CpiContext::new` toma el Pubkey del programa
+            // invocado, no su AccountInfo (cambio de API vs versiones 0.3x).
             CpiContext::new(
-                ctx.accounts.system_program.to_account_info(),
+                ctx.accounts.system_program.key(),
                 Transfer {
                     from: ctx.accounts.subscriber.to_account_info(),
                     to: ctx.accounts.treasury.to_account_info(),
