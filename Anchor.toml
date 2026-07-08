@@ -1,0 +1,26 @@
+# Nota: el program id de abajo es el placeholder de declare_id!; tras el primer
+# `anchor build`, correr `anchor keys sync` para reemplazarlo acá y en lib.rs
+# por el pubkey real de target/deploy/access_pass-keypair.json.
+
+[toolchain]
+anchor_version = "1.1.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+access_pass = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
+
+[programs.devnet]
+access_pass = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts"
